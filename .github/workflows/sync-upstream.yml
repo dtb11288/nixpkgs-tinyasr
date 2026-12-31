@@ -22,7 +22,7 @@ jobs:
       - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: experimental-features = nix-command flakes
-      - name: Sync upstream revision and models
+      - name: Sync upstream TinyASR revision and models
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/sync-release.sh

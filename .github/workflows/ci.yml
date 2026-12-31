@@ -20,17 +20,7 @@ jobs:
       - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: experimental-features = nix-command flakes
-      - name: Check shell and Python sources
-        run: |
-          bash -n scripts/sync-release.sh
-          python3 -m py_compile nix/tinyasr-dictation.py
-          rm -rf nix/__pycache__
-          python3 - <<'PY'
-          from pathlib import Path
-
-          source = Path("nix/package.nix").read_text()
-          assert "printf '%s\\0icon\\037%s\\n'" in source
-          assert "-show-icons" in source
-          PY
+      - name: Check updater
+        run: bash -n scripts/sync-release.sh
       - run: nix flake check --accept-flake-config
-      - run: nix build .#default --accept-flake-config --no-link --print-build-logs
+      - run: nix build .#tinyasr .#models --accept-flake-config --no-link --print-build-logs

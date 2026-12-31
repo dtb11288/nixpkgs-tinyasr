@@ -1,32 +1,25 @@
-# TinyASR dictation
+# TinyASR Nix package
 
-Standalone Nix flake packaging the TinyASR Rust library, language models, Python
-wrapper, and Wayland dictation launcher.
+Standalone Nix flake packaging the TinyASR Rust/C library and its runtime model
+assets. The Wayland dictation launcher, notifications, Rofi UI, and Mango
+integration remain in the consuming NixOS configuration.
 
-## Usage
+## Outputs
 
 ```sh
-nix run github:dtb11288/nixpkgs-tinyasr
-# or
-nix build .#default
+nix build .#tinyasr
+nix build .#models
 ```
 
-The launcher records from ALSA, detects English/Vietnamese when language is
-`auto`, copies the transcript with `wl-copy`, and types it with `wtype` (falling
-back to `ydotool`). While recording, Rofi stays open as a two-action overlay:
-click **Finish & insert**, click **Discard recording**, press **Enter** on the
-selected action, or press **Esc** to cancel. It expects a running Wayland
-session, `rofi`, and the `ydotoold` socket at `/run/ydotoold/socket` for the
-fallback path.
+`tinyasr` installs:
 
-The package is currently provided for `x86_64-linux`. The pinned TinyASR
-revision and model hashes mirror the NixOS overlay snapshot used to create this
-project. The scheduled updater follows the upstream GitHub default branch and
-refreshes the source, Cargo lockfile, and Hugging Face model hashes; review its
-generated diff before relying on an upstream change.
+- `lib/libtinyasr.so`
+- `include/tinyasr/tinyasr.h`
+- `include/tinyasr/tinylid.h`
 
-## NixOS integration
+`models` installs the decompressed English/multilingual, Vietnamese, VAD, and
+language-identification assets consumed by the dictation launcher.
 
-The main NixOS flake consumes this repository as `inputs.tinyasr` and exposes
-`inputs.tinyasr.packages.${system}.default` as `pkgs.tinyasr-dictation`. After
-publishing the repository, update the parent flake lock file.
+The package is currently provided for `x86_64-linux`. The scheduled updater
+follows the upstream GitHub default branch and refreshes the TinyASR source
+revision/hash, Cargo lockfile, model downloads, and model hashes.

@@ -1,5 +1,5 @@
 {
-  description = "Standalone Nix package for TinyASR dictation";
+  description = "Standalone Nix flake packaging TinyASR and its model assets";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -8,8 +8,12 @@
       systems = [ "x86_64-linux" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in {
-      packages = forAllSystems (system: {
-        default = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix { };
-      });
+      packages = forAllSystems (system:
+        let
+          packages = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix { };
+        in {
+          default = packages.tinyasr;
+          inherit (packages) tinyasr models;
+        });
     };
 }

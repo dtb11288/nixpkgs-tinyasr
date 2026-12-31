@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sync TinyASR to the latest commit on its GitHub default branch and refresh model hashes.
+# Sync TinyASR and its model assets to the latest upstream revisions.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -75,4 +75,4 @@ for name, digest in {
 Path(path).write_text(text)
 PY
 
-echo "synced TinyASR $version $rev ($source_hash)"
+echo "synced TinyASR $version $rev ($source_hash) and model hashes"
