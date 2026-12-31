@@ -1,0 +1,15 @@
+{
+  "upstream": {
+    "type": "github",
+    "repository": "dkaraush/tinyasr",
+    "branch": "default",
+    "source": "nix/package.nix",
+    "updater": "scripts/sync-release.sh"
+  },
+  "models": [
+    "en-es-it-pt.tzf.gz",
+    "vi.tzf.gz",
+    "silero_vad.onnx.gz",
+    "tinylid.bin.gz"
+  ]
+}
