@@ -23,7 +23,11 @@ if [[ -z "$source_root" ]]; then
   exit 1
 fi
 sparse_source=$(mktemp -d)
-trap 'rm -rf "$sparse_source"' EXIT
+cleanup() {
+  chmod -R u+w "$sparse_source" 2>/dev/null || true
+  rm -rf "$sparse_source"
+}
+trap cleanup EXIT
 for path in Cargo.toml include src LICENSE; do
   if [[ ! -e "$source_root/$path" ]]; then
     echo "missing upstream source path: $source_root/$path" >&2
