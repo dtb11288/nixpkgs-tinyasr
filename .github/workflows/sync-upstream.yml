@@ -9,6 +9,10 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: tinyasr-automation
+  cancel-in-progress: false
+
 env:
   NIX_CONFIG: experimental-features = nix-command flakes
 
