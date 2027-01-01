@@ -13,7 +13,11 @@ version_date=$(jq -er '.commit.committer.date[0:10]' <<<"$commit")
 version="0-unstable-$version_date"
 source_url="https://github.com/$repo/archive/$rev.tar.gz"
 source_store=$(nix store prefetch-file --unpack --json "$source_url" | jq -er .storePath)
-source_root=$(find "$source_store" -mindepth 1 -maxdepth 1 -type d -print -quit)
+source_root="$source_store"
+if [[ ! -f "$source_root/Cargo.toml" ]]; then
+  source_root=$(find "$source_store" -mindepth 1 -maxdepth 1 -type d \
+    -exec test -f '{}/Cargo.toml' \; -print -quit)
+fi
 if [[ -z "$source_root" ]]; then
   echo "could not find the unpacked GitHub source root" >&2
   exit 1
@@ -21,6 +25,10 @@ fi
 sparse_source=$(mktemp -d)
 trap 'rm -rf "$sparse_source"' EXIT
 for path in Cargo.toml include src LICENSE; do
+  if [[ ! -e "$source_root/$path" ]]; then
+    echo "missing upstream source path: $source_root/$path" >&2
+    exit 1
+  fi
   cp -a "$source_root/$path" "$sparse_source/$path"
 done
 source_hash=$(nix hash path --sri "$sparse_source")
