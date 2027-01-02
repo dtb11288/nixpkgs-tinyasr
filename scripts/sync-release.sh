@@ -11,30 +11,21 @@ commit=$(gh api "repos/$repo/commits/$branch")
 rev=$(jq -er .sha <<<"$commit")
 version_date=$(jq -er '.commit.committer.date[0:10]' <<<"$commit")
 version="0-unstable-$version_date"
-source_url="https://github.com/$repo/archive/$rev.tar.gz"
-source_store=$(nix store prefetch-file --unpack --json "$source_url" | jq -er .storePath)
-source_root="$source_store"
-if [[ ! -f "$source_root/Cargo.toml" ]]; then
-  source_root=$(find "$source_store" -mindepth 1 -maxdepth 1 -type d \
-    -exec test -f '{}/Cargo.toml' \; -print -quit)
-fi
-if [[ -z "$source_root" ]]; then
-  echo "could not find the unpacked GitHub source root" >&2
-  exit 1
-fi
 sparse_source=$(mktemp -d)
 cleanup() {
-  chmod -R u+w "$sparse_source" 2>/dev/null || true
   rm -rf "$sparse_source"
 }
 trap cleanup EXIT
-for path in Cargo.toml include src LICENSE; do
-  if [[ ! -e "$source_root/$path" ]]; then
-    echo "missing upstream source path: $source_root/$path" >&2
-    exit 1
-  fi
-  cp -a "$source_root/$path" "$sparse_source/$path"
-done
+
+# Mirror fetchFromGitHub's Git sparse checkout so the generated hash matches Nix.
+git -C "$sparse_source" init --initial-branch=master >/dev/null
+git -C "$sparse_source" remote add origin "https://github.com/$repo.git"
+git -C "$sparse_source" config remote.origin.partialclonefilter blob:none
+printf '%s\n' Cargo.toml include src LICENSE |
+  git -C "$sparse_source" sparse-checkout set --stdin
+git -C "$sparse_source" fetch --depth=1 origin "$rev"
+git -C "$sparse_source" checkout --detach "$rev" >/dev/null
+rm -rf "$sparse_source/.git"
 source_hash=$(nix hash path --sri "$sparse_source")
 
 model_hash() {
